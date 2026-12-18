@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hi..can we talk? 🥺</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Georgia',serif}
+  body{background:#1a0f2a;color:white;text-align:center;overflow-x:hidden}
+  section{min-height:100vh;padding:30px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  h1{font-size:34px;line-height:1.2;color:#ffd1dc}
+  p{font-size:17px;line-height:1.6;max-width:520px;margin-top:12px}
+  #cuteImg{width:220px;height:220px;object-fit:cover;border-radius:24px;border:4px solid white;margin:20px 0;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .btn-row{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .btn{border:none;border-radius:999px;cursor:pointer;font-weight:bold;transition:all .3s}
+  #yesBtn{background:#ff4d6d;color:white;padding:16px 36px;font-size:20px;box-shadow:0 8px 20px rgba(255,77,109,.5)}
+  #noBtn{background:white;color:#333;padding:14px 28px;font-size:16px}
+  #yay{font-size:40px;color:#ffdf8e;display:none}
+  .envelope-wrap{position:relative;width:330px;height:230px;margin-top:30px;cursor:pointer;display:none}
+  .envelope{position:absolute;inset:0;background:#ff4d6d;border-radius:12px;z-index:2;overflow:hidden}
+  .envelope:before{content:'';position:absolute;top:0;left:0;right:0;height:115px;background:#ff6b85;clip-path:polygon(0 0,100% 0,50% 100%);transition:.6s;transform-origin:top}
+  .envelope.open:before{transform:rotateX(180deg)}
+  .envelope:after{content:'💌 TAP TO OPEN';position:absolute;bottom:18px;left:0;right:0;color:white;font-weight:bold;letter-spacing:1px}
+  .letter{position:absolute;top:10px;left:12px;right:12px;bottom:10px;background:#fff8e7;color:#333;border-radius:10px;padding:18px 16px;overflow-y:auto;text-align:left;z-index:1;transition:.6s;opacity:0;transform:translateY(10px) scale(.9)}
+  .letter.show{opacity:1;transform:translateY(-110px) scale(1);z-index:3;box-shadow:0 20px 40px rgba(0,0,0,.4);height:380px}
+  .letter h3{color:#d6336c;text-align:center;margin-bottom:10px}
+  .letter p{font-size:14.5px;color:#444}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<!-- BACKGROUND MUSIC - AUTOMATIC, NO BUTTON -->
+<audio id="bgMusic" loop autoplay preload="auto" style="display:none">
+  <source src="https://cdn.pixabay.com/audio/2023/11/23/audio_1b2a5a5a6d.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 1. QUESTION PART -->
+<section id="askSection">
+  <h1 id="question">do u have time?</h1>
+  <p id="subText">i have something important to tell you... please?</p>
+
+  <!-- CUTE IMAGE IN CENTER - IT CHANGES EVERY NO -->
+  <img id="cuteImg" src="https://cdn.discordapp.com/attachments/1575358744143994913/1583522581380735079/c8e9f5e0-0635-463c-a11c-41c0e04e862e.jpg?ex=6b26b1d3&is=6b256053&hm=e9dec4015fda9672f914e8b4baceabafbf8dd3ba2287684842a8bbaeefe9c637&w=500" alt="cute">
+
+  <div class="btn-row">
+    <button id="yesBtn" class="btn" onclick="sayYes()">Yes 💖</button>
+    <button id="noBtn" class="btn" onclick="sayNo()">No</button>
+  </div>
+</section>
+
+<!-- 2. AFTER YES + ENVELOPE -->
+<section id="sorrySection" style="display:none;background:linear-gradient(#1a0f2a,#3a0a2a)">
+  <div id="yay">yeyy!! thank u!!</div>
+  <p>u really made my heart happy by saying yes.</p>
+  <p>now please read this... i wrote it with all my heart.</p>
+
+  <div class="envelope-wrap" id="envelopeWrap" onclick="toggleEnvelope()">
+    <div class="letter" id="letterBox">
+      <h3>i'm so sorry...</h3>
+      <!-- EDIT YOUR APOLOGY LETTER HERE -->
+      <p>hi pretty,</p><br>
+      <p>i know i hurt u. and i know sorry is not enough, but i need u to know that i mean it from the bottom of my heart. i'm so, so sorry.</p><br>
+      <p>i have been thinking about what i did, and i hate that i made u feel sad, ignored, or not loved. u never deserved that. u deserved better from me.</p><br>
+      <p>u mean so much more to me than i can explain. when u are upset, i feel it too. i don't want to be the reason you cry. i want to be the reason you smile.</p><br>
+      <p>i am not asking u to forget what happened. i am just asking for a chance to make it right. to do better. to love you softer, listen more, and be more careful with ur heart.</p><br>
+      <p>pls don't give up on us yet. i promise i will try harder. u are too important to lose.</p><br>
+      <p>van we talk? van we fix this together?</p><br>
+      <p>i'm sorry, my love. i love u, always.</p><br>
+      <p style="text-align:right"><b>forever yours,<br>ur bebeh🥹</b></p>
+      <p style="text-align:center;font-size:12px;margin-top:10px">tap envelope again to close</p>
+    </div>
+    <div class="envelope" id="envelope"></div>
+  </div>
+  <p id="hint" style="margin-top:20px">tap the envelope to open 💌</p>
+</section>
+
+<script>
+  // AUTO MUSIC
+  let music = document.getElementById('bgMusic');
+  music.volume = 0.5;
+  function tryPlay(){ music.play().catch(()=>{}); }
+  tryPlay();
+  document.addEventListener('click', tryPlay);
+  document.addEventListener('touchstart', tryPlay);
+
+  // QUESTIONS + CUTE IMAGES FOR EACH NO
+  let noCount = 0;
+  let questions = [
+    "really sure? 🥺",
+    "are u sure??",
+    "last chance... pls? 🥹",
+    "Pls? i really miss you..."
+  ];
+  let images = [
+    "https://cdn.discordapp.com/attachments/1575358744143994913/1583522589374947398/825e1adf-281b-4671-99df-36fb8759bf9e.jpg?ex=6b26b1d5&is=6b256055&hm=95f0d4bc0d4d483941b2d8cc53a64bda0cf1aed2c792825c01098e0a5498e219&w=500", // sad cat
+    "https://cdn.discordapp.com/attachments/1575358744143994913/1583522627010429048/9157c74f-43c8-4635-9e07-01ab6cc48130.jpg?ex=6b26b1de&is=6b25605e&hm=247f355e512c625a1c0b2d27122578696da50b0e480c595c3a0577fc16b7d8e5&w=500", // pleading cat
+    "https://cdn.discordapp.com/attachments/1575358744143994913/1583522632308105340/af53b328-da30-4771-81d7-2afaebca43ab.jpg?ex=6b26b1df&is=6b25605f&hm=86aec3a2e94ee0ed31e60a99cf0ef3f166811df5fe91fafc75e1788b75cc06b5&w=500", // cute cat
+    "https://cdn.discordapp.com/attachments/1575358744143994913/1583522642399461487/84137c0c-0c50-49e4-8e4d-45d15b029fba.jpg?ex=6b26b1e2&is=6b256062&hm=8ebe49ead41817f897e0e3a602f520bb61cb4f29115aec08a82551d074142d07&w=500"  // sweet cat
+  ];
+  let yesSize = 20;
+  let noSize = 16;
+  let noPadding = 14;
+
+  function sayNo(){
+    noCount++;
+    // Change question and image
+    if(noCount <= 4){
+      document.getElementById('question').innerText = questions[noCount - 1];
+      document.getElementById('cuteImg').src = images[noCount - 1];
+      document.getElementById('subText').innerText = "baby plss give me a chance..";
+    }
+    // No shrinks, Yes grows
+    yesSize += 10;
+    noSize -= 2;
+    noPadding -= 2;
+    let yesBtn = document.getElementById('yesBtn');
+    let noBtn = document.getElementById('noBtn');
+    yesBtn.style.fontSize = yesSize + 'px';
+    yesBtn.style.padding = (16 + noCount*4) + 'px ' + (36 + noCount*8) + 'px';
+    noBtn.style.fontSize = noSize + 'px';
+    noBtn.style.padding = Math.max(noPadding, 6) + 'px ' + Math.max(noPadding*2, 10) + 'px';
+    noBtn.style.opacity = 1 - (noCount * 0.18);
+
+    // After 4 times, No is gone
+    if(noCount >= 4){
+      noBtn.style.display = 'none';
+      document.getElementById('question').innerText = "i told yah, now u have no choice now... say yes?..";
+      document.getElementById('subText').innerText = "hehe, i knew u would stay｡⁠･⁠ω⁠･⁠｡♡.";
+    }
+  }
+
+  function sayYes(){
+    document.getElementById('askSection').style.display = 'none';
+    let sec = document.getElementById('sorrySection');
+    sec.style.display = 'flex';
+    document.getElementById('envelopeWrap').style.display = 'block';
+    startConfetti(250);
+    // extra confetti for cuteness
+    setTimeout(()=> startConfetti(150), 800);
+  }
+
+  // ENVELOPE OPEN / CLOSE
+  let open = false;
+  function toggleEnvelope(){
+    open = !open;
+    document.getElementById('envelope').classList.toggle('open', open);
+    document.getElementById('letterBox').classList.toggle('show', open);
+    document.getElementById('hint').innerText = open ? "tap again to close it and keep it safe 💌" : "tap envelope to open";
+    if(open) startConfetti(80);
+  }
+
+  // CONFETTI
+  let canvas = document.getElementById('confetti'), ctx = canvas.getContext('2d');
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  let parts = [];
+  function startConfetti(n){
+    for(let i=0;i<n;i++) parts.push({x:Math.random()*canvas.width,y:-20,xv:(Math.random()-.5)*6,yv:Math.random()*4+2,c:['#ff4d6d','#ffdf8e','#4dff88','#4dc6ff','#fff','#ff9eb5'][Math.floor(Math.random()*6)],s:Math.random()*8+4,r:Math.random()*360});
+    if(parts.length && !window.confettiRunning){window.confettiRunning=true; animateConfetti();}
+  }
+  function animateConfetti(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    parts.forEach(p=>{p.x+=p.xv;p.y+=p.yv;p.r+=5;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r*Math.PI/180);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);ctx.restore();});
+    parts=parts.filter(p=>p.y<canvas.height+20);
+    if(parts.length) requestAnimationFrame(animateConfetti); else window.confettiRunning=false;
+  }
+</script>
+</body>
+</html>
